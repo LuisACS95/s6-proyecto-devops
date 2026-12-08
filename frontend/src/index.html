@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catalogo Documental - Entorno Local</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 2rem; background: #f5f7fa; color: #222; }
+    .card { background: #fff; padding: 1.5rem; border-radius: 8px; max-width: 760px; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    th, td { border: 1px solid #ddd; padding: 0.6rem; text-align: left; }
+    th { background: #eef2f6; }
+    .badge { display: inline-block; padding: 0.25rem 0.6rem; border-radius: 4px; background: #e3f2fd; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Catalogo de Documentos Administrativos</h1>
+    <p id="estado">Comprobando estado del servicio...</p>
+    <label for="filtro">Filtrar por categoria:</label>
+    <select id="filtro" onchange="cargarDocumentos()">
+      <option value="">Todas</option>
+      <option value="Normativa">Normativa</option>
+      <option value="Operaciones">Operaciones</option>
+      <option value="Soporte">Soporte</option>
+    </select>
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Documento</th><th>Categoria</th><th>Version</th></tr>
+      </thead>
+      <tbody id="tabla-docs"></tbody>
+    </table>
+  </div>
+
+  <script>
+    async function comprobarSalud() {
+      const res = await fetch('/health');
+      const data = await res.json();
+      document.getElementById('estado').innerHTML =
+        `Estado API: <span class="badge">${data.status.toUpperCase()}</span> (entorno: ${data.env})`;
+    }
+
+    async function cargarDocumentos() {
+      const cat = document.getElementById('filtro').value;
+      const url = cat ? `/api/documentos?categoria=${encodeURIComponent(cat)}` : '/api/documentos';
+      const res = await fetch(url);
+      const data = await res.json();
+      const tbody = document.getElementById('tabla-docs');
+      tbody.innerHTML = data.documentos.map(d =>
+        `<tr><td>${d.id}</td><td>${d.titulo}</td><td>${d.categoria}</td><td>${d.version}</td></tr>`
+      ).join('');
+    }
+
+    comprobarSalud();
+    cargarDocumentos();
+  </script>
+</body>
+</html>

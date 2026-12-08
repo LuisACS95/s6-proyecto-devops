@@ -1,0 +1,43 @@
+name: CI Pipeline - Catalogo Documental
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-test-validate-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar codigo del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias de pruebas
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r api/src/requirements.txt
+
+      - name: Build - Verificar sintaxis y compilacion de la API
+        run: python -m py_compile api/src/app.py api/tests/test_api.py
+
+      - name: Test - Ejecutar pruebas de endpoints /health y /api/documentos
+        run: pytest -v api/tests/test_api.py
+
+      - name: Validar configuracion declarativa de Docker Compose
+        run: |
+          cp .env.example .env
+          docker compose config -q
+          rm -f .env
+
+      - name: Deploy simulado (sin publicar en servidores externos)
+        run: |
+          echo "Simulacion de despliegue local controlado:"
+          echo "Comando previsto: docker compose up -d --build"
+          echo "Verificacion prevista: http://localhost:8080 y endpoints /health, /api/documentos"
