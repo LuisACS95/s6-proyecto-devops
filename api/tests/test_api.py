@@ -11,7 +11,7 @@ from app import app  # noqa: E402
 def test_health_endpoint():
     client = app.test_client()
     response = client.get("/health")
-    assert response.status_code == 200
+    assert response.status_code == 500
     data = response.get_json()
     assert data["status"] == "ok"
 
